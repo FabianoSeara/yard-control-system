@@ -1,32 +1,33 @@
 """
 operacoes.py
 ------------
-Aqui ficam as regras de negócio: as funções que realmente fazem o
-trabalho de cadastrar, buscar, atualizar e gerar estatísticas dos
-containers no pátio.
+This is where the business rules live: the functions that actually do
+the work of registering, searching, updating and generating statistics
+for the containers in the yard.
 
-Cada função abre sua própria conexão e fecha no final. Isso é uma boa
-prática para programas pequenos: evita conexões "penduradas" abertas.
+Each function opens its own connection and closes it at the end. This is
+good practice for small programs: it avoids leaving "dangling" open
+connections.
 """
 
 import sqlite3
 from datetime import datetime
 import database
 
-# Status possíveis de um container no pátio.
-# Usar uma lista fixa evita erro de digitação (ex: "Armazenad" sem o "o").
-STATUS_VALIDOS = ["Aguardando", "Armazenado", "Em Trânsito", "Carregado/Saída"]
+# Possible statuses of a container in the yard.
+# Using a fixed list prevents typos (e.g. "Stord" instead of "Stored").
+STATUS_VALIDOS = ["Waiting", "Stored", "In Transit", "Loaded/Departed"]
 
 
 def hoje():
-    """Retorna a data/hora atual formatada como texto."""
+    """Returns the current date/time formatted as text."""
     return datetime.now().strftime("%Y-%m-%d %H:%M")
 
 
 def cadastrar_container(numero, tipo, cliente_navio, bloco, fileira, andar, observacoes=""):
     """
-    Insere um novo container no pátio.
-    Retorna (True, mensagem) em caso de sucesso, ou (False, mensagem) em caso de erro.
+    Adds a new container to the yard.
+    Returns (True, message) on success, or (False, message) on error.
     """
     conexao = database.conectar()
     cursor = conexao.cursor()
@@ -35,25 +36,25 @@ def cadastrar_container(numero, tipo, cliente_navio, bloco, fileira, andar, obse
         cursor.execute("""
             INSERT INTO containers
                 (numero_container, tipo, cliente_navio, bloco, fileira, andar, status, data_entrada, observacoes)
-            VALUES (?, ?, ?, ?, ?, ?, 'Aguardando', ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, 'Waiting', ?, ?)
         """, (numero.upper(), tipo, cliente_navio, bloco.upper(), fileira.upper(), andar, hoje(), observacoes))
 
         conexao.commit()
-        return True, f"Container {numero.upper()} cadastrado com sucesso."
+        return True, f"Container {numero.upper()} registered successfully."
 
     except sqlite3.IntegrityError:
-        # Isso acontece se o número do container já existir (campo UNIQUE)
-        return False, f"Já existe um container cadastrado com o número {numero.upper()}."
+        # This happens if the container number already exists (UNIQUE field)
+        return False, f"A container with number {numero.upper()} is already registered."
 
     finally:
-        # 'finally' garante que a conexão sempre fecha, mesmo se der erro
+        # 'finally' guarantees the connection always closes, even on error
         conexao.close()
 
 
 def listar_containers(status=None, bloco=None):
     """
-    Lista containers, com filtros opcionais por status e/ou bloco.
-    Se nenhum filtro for passado, lista todos.
+    Lists containers, with optional filters by status and/or block.
+    If no filter is given, lists all of them.
     """
     conexao = database.conectar()
     cursor = conexao.cursor()
@@ -78,7 +79,7 @@ def listar_containers(status=None, bloco=None):
 
 
 def buscar_container(numero):
-    """Busca um único container pelo número. Retorna None se não encontrar."""
+    """Looks up a single container by number. Returns None if not found."""
     conexao = database.conectar()
     cursor = conexao.cursor()
     cursor.execute("SELECT * FROM containers WHERE numero_container = ?", (numero.upper(),))
@@ -88,15 +89,15 @@ def buscar_container(numero):
 
 
 def atualizar_status(numero, novo_status):
-    """Atualiza o status de um container (ex: de 'Aguardando' para 'Armazenado')."""
+    """Updates a container's status (e.g. from 'Waiting' to 'Stored')."""
     if novo_status not in STATUS_VALIDOS:
-        return False, f"Status inválido. Use um destes: {', '.join(STATUS_VALIDOS)}"
+        return False, f"Invalid status. Use one of: {', '.join(STATUS_VALIDOS)}"
 
     conexao = database.conectar()
     cursor = conexao.cursor()
 
-    # Se o novo status for "saída", registramos também a data de saída
-    if novo_status == "Carregado/Saída":
+    # If the new status is "departed", also record the exit date
+    if novo_status == "Loaded/Departed":
         cursor.execute("""
             UPDATE containers SET status = ?, data_saida = ?
             WHERE numero_container = ?
@@ -112,12 +113,12 @@ def atualizar_status(numero, novo_status):
     conexao.close()
 
     if linhas_afetadas == 0:
-        return False, f"Container {numero.upper()} não encontrado."
-    return True, f"Status do container {numero.upper()} atualizado para '{novo_status}'."
+        return False, f"Container {numero.upper()} not found."
+    return True, f"Container {numero.upper()} status updated to '{novo_status}'."
 
 
 def atualizar_posicao(numero, bloco, fileira, andar):
-    """Move um container para uma nova posição no pátio."""
+    """Moves a container to a new position in the yard."""
     conexao = database.conectar()
     cursor = conexao.cursor()
 
@@ -131,14 +132,14 @@ def atualizar_posicao(numero, bloco, fileira, andar):
     conexao.close()
 
     if linhas_afetadas == 0:
-        return False, f"Container {numero.upper()} não encontrado."
-    return True, f"Container {numero.upper()} movido para Bloco {bloco.upper()}, Fileira {fileira.upper()}, Andar {andar}."
+        return False, f"Container {numero.upper()} not found."
+    return True, f"Container {numero.upper()} moved to Block {bloco.upper()}, Row {fileira.upper()}, Tier {andar}."
 
 
 def estatisticas():
     """
-    Gera um resumo do pátio: total de containers por status e por bloco.
-    Retorna um dicionário com essas informações.
+    Builds a summary of the yard: total containers by status and by block.
+    Returns a dictionary with this information.
     """
     conexao = database.conectar()
     cursor = conexao.cursor()
@@ -156,7 +157,7 @@ def estatisticas():
     cursor.execute("""
         SELECT bloco, COUNT(*) as quantidade
         FROM containers
-        WHERE status != 'Carregado/Saída'
+        WHERE status != 'Loaded/Departed'
         GROUP BY bloco
         ORDER BY quantidade DESC
     """)
