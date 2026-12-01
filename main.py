@@ -1,12 +1,12 @@
 """
 main.py
 -------
-Ponto de entrada do programa. É aqui que o usuário interage, através
-de um menu no terminal. Esse arquivo só cuida da "conversa" com o
-usuário (mostrar menu, ler o que ele digita) — quem faz o trabalho de
-verdade são as funções em operacoes.py.
+Program entry point. This is where the user interacts with the system,
+through a menu in the terminal. This file only handles the "conversation"
+with the user (showing the menu, reading what they type) — the real work
+is done by the functions in operacoes.py.
 
-Para rodar:
+To run:
     python3 main.py
 """
 
@@ -19,35 +19,35 @@ def limpar_tela():
 
 
 def pausar():
-    input("\nPressione ENTER para continuar...")
+    input("\nPress ENTER to continue...")
 
 
 def exibir_menu():
     print("=" * 50)
-    print("   SISTEMA DE CONTROLE DE PÁTIO DE CONTÊINERES")
+    print("   CONTAINER YARD CONTROL SYSTEM")
     print("=" * 50)
-    print("1. Cadastrar novo container")
-    print("2. Listar containers")
-    print("3. Buscar container por número")
-    print("4. Atualizar status de um container")
-    print("5. Mover container (bloco/fileira/andar)")
-    print("6. Estatísticas do pátio")
-    print("0. Sair")
+    print("1. Register new container")
+    print("2. List containers")
+    print("3. Search container by number")
+    print("4. Update container status")
+    print("5. Move container (block/row/tier)")
+    print("6. Yard statistics")
+    print("0. Exit")
     print("=" * 50)
 
 
 def tela_cadastrar():
-    print("\n--- CADASTRAR NOVO CONTAINER ---")
-    numero = input("Número do container (ex: MSKU1234567): ").strip()
-    tipo = input("Tipo (ex: 20' Dry, 40' Reefer, 40' HC): ").strip()
-    cliente_navio = input("Cliente / Navio: ").strip()
-    bloco = input("Bloco (ex: A, B, C): ").strip()
-    fileira = input("Fileira (ex: 01, 02): ").strip()
-    andar = input("Andar (ex: 1, 2, 3): ").strip()
-    observacoes = input("Observações (opcional): ").strip()
+    print("\n--- REGISTER NEW CONTAINER ---")
+    numero = input("Container number (e.g. MSKU1234567): ").strip()
+    tipo = input("Type (e.g. 20' Dry, 40' Reefer, 40' HC): ").strip()
+    cliente_navio = input("Client / Vessel: ").strip()
+    bloco = input("Block (e.g. A, B, C): ").strip()
+    fileira = input("Row (e.g. 01, 02): ").strip()
+    andar = input("Tier (e.g. 1, 2, 3): ").strip()
+    observacoes = input("Notes (optional): ").strip()
 
     if not numero or not tipo or not bloco:
-        print("\n⚠ Número, tipo e bloco são obrigatórios.")
+        print("\n⚠ Number, type and block are required.")
         return
 
     sucesso, mensagem = operacoes.cadastrar_container(
@@ -59,43 +59,43 @@ def tela_cadastrar():
 
 def imprimir_container(c):
     print("-" * 50)
-    print(f"Número:      {c['numero_container']}")
-    print(f"Tipo:        {c['tipo']}")
-    print(f"Cliente/Navio: {c['cliente_navio']}")
-    print(f"Posição:     Bloco {c['bloco']} / Fileira {c['fileira']} / Andar {c['andar']}")
-    print(f"Status:      {c['status']}")
-    print(f"Entrada:     {c['data_entrada']}")
-    print(f"Saída:       {c['data_saida'] or '-'}")
+    print(f"Number:        {c['numero_container']}")
+    print(f"Type:          {c['tipo']}")
+    print(f"Client/Vessel: {c['cliente_navio']}")
+    print(f"Position:      Block {c['bloco']} / Row {c['fileira']} / Tier {c['andar']}")
+    print(f"Status:        {c['status']}")
+    print(f"Entry:         {c['data_entrada']}")
+    print(f"Exit:          {c['data_saida'] or '-'}")
     if c["observacoes"]:
-        print(f"Obs:         {c['observacoes']}")
+        print(f"Notes:         {c['observacoes']}")
 
 
 def tela_listar():
-    print("\n--- LISTAR CONTAINERS ---")
-    print("Filtrar por status? (deixe em branco pra listar todos)")
-    print(f"Opções: {', '.join(operacoes.STATUS_VALIDOS)}")
+    print("\n--- LIST CONTAINERS ---")
+    print("Filter by status? (leave blank to list all)")
+    print(f"Options: {', '.join(operacoes.STATUS_VALIDOS)}")
     status = input("Status: ").strip()
     status = status if status else None
 
     resultados = operacoes.listar_containers(status=status)
 
     if not resultados:
-        print("\nNenhum container encontrado.")
+        print("\nNo containers found.")
         return
 
-    print(f"\n{len(resultados)} container(s) encontrado(s):")
+    print(f"\n{len(resultados)} container(s) found:")
     for c in resultados:
         imprimir_container(c)
     print("-" * 50)
 
 
 def tela_buscar():
-    print("\n--- BUSCAR CONTAINER ---")
-    numero = input("Número do container: ").strip()
+    print("\n--- SEARCH CONTAINER ---")
+    numero = input("Container number: ").strip()
     resultado = operacoes.buscar_container(numero)
 
     if resultado is None:
-        print(f"\n⚠ Container {numero.upper()} não encontrado.")
+        print(f"\n⚠ Container {numero.upper()} not found.")
         return
 
     print()
@@ -104,10 +104,10 @@ def tela_buscar():
 
 
 def tela_atualizar_status():
-    print("\n--- ATUALIZAR STATUS ---")
-    numero = input("Número do container: ").strip()
-    print(f"Status disponíveis: {', '.join(operacoes.STATUS_VALIDOS)}")
-    novo_status = input("Novo status: ").strip()
+    print("\n--- UPDATE STATUS ---")
+    numero = input("Container number: ").strip()
+    print(f"Available statuses: {', '.join(operacoes.STATUS_VALIDOS)}")
+    novo_status = input("New status: ").strip()
 
     sucesso, mensagem = operacoes.atualizar_status(numero, novo_status)
     simbolo = "✔" if sucesso else "⚠"
@@ -115,11 +115,11 @@ def tela_atualizar_status():
 
 
 def tela_mover():
-    print("\n--- MOVER CONTAINER ---")
-    numero = input("Número do container: ").strip()
-    bloco = input("Novo bloco: ").strip()
-    fileira = input("Nova fileira: ").strip()
-    andar = input("Novo andar: ").strip()
+    print("\n--- MOVE CONTAINER ---")
+    numero = input("Container number: ").strip()
+    bloco = input("New block: ").strip()
+    fileira = input("New row: ").strip()
+    andar = input("New tier: ").strip()
 
     sucesso, mensagem = operacoes.atualizar_posicao(numero, bloco, fileira, andar)
     simbolo = "✔" if sucesso else "⚠"
@@ -127,30 +127,30 @@ def tela_mover():
 
 
 def tela_estatisticas():
-    print("\n--- ESTATÍSTICAS DO PÁTIO ---")
+    print("\n--- YARD STATISTICS ---")
     dados = operacoes.estatisticas()
 
-    print(f"\nTotal de containers cadastrados: {dados['total']}")
+    print(f"\nTotal registered containers: {dados['total']}")
 
-    print("\nPor status:")
+    print("\nBy status:")
     for linha in dados["por_status"]:
         print(f"  {linha['status']:<20} {linha['quantidade']}")
 
-    print("\nOcupação por bloco (containers ainda no pátio):")
+    print("\nOccupancy by block (containers still in the yard):")
     if not dados["por_bloco"]:
-        print("  Nenhum container ativo no pátio.")
+        print("  No active containers in the yard.")
     for linha in dados["por_bloco"]:
-        print(f"  Bloco {linha['bloco']:<10} {linha['quantidade']}")
+        print(f"  Block {linha['bloco']:<10} {linha['quantidade']}")
 
 
 def main():
-    # Garante que o banco de dados e a tabela existem antes de começar
+    # Make sure the database and table exist before starting
     database.criar_tabela()
 
     while True:
         limpar_tela()
         exibir_menu()
-        opcao = input("Escolha uma opção: ").strip()
+        opcao = input("Choose an option: ").strip()
 
         if opcao == "1":
             tela_cadastrar()
@@ -171,10 +171,10 @@ def main():
             tela_estatisticas()
             pausar()
         elif opcao == "0":
-            print("\nAté logo! 👋")
+            print("\nGoodbye! 👋")
             break
         else:
-            print("\n⚠ Opção inválida.")
+            print("\n⚠ Invalid option.")
             pausar()
 
 

@@ -21,24 +21,28 @@ This project was born from my practical experience in port terminals, where I ha
 ## Project Structure
 
 ```text
-container-yard-system/
+yard-control-system/
 ├── main.py         # Terminal menu (user interaction)
 ├── operacoes.py    # Business logic (register, search, update...)
 ├── database.py     # SQLite connection and table creation
 └── README.md
+```
 
 ## How to Run
 
 No dependencies to install - just Python 3.
 
-git clone https://github.com/FabianoSeara/container-yard-system.git
-cd container-yard-system
+```bash
+git clone https://github.com/FabianoSeara/yard-control-system.git
+cd yard-control-system
 python main.py
+```
 
 The database (patio.db) is created automatically on the first run.
 
 ## Example Usage
 
+```text
 ==================================================
    CONTAINER YARD CONTROL SYSTEM
 ==================================================
@@ -50,13 +54,14 @@ The database (patio.db) is created automatically on the first run.
 6. Yard statistics
 0. Exit
 ==================================================
+```
 
 ## Next Steps
 
-- [ ] Export reports to CVS
+- [ ] Export reports to CSV
 - [ ] Add movement history per container
-- [ ] IWeb interface (Flask) as a project evolution
+- [ ] Web interface (Flask) as a project evolution
 
 ---
 
-Project deloped by [Fabiano Seára](https://github.com/FabianoSeara) part of my portfólio for transitioning to a software development career.
+Project developed by [Fabiano Seára](https://github.com/FabianoSeara) as part of my portfolio for transitioning into a software development career.

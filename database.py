@@ -1,27 +1,28 @@
 """
 database.py
 ------------
-Responsável por tudo que envolve o banco de dados:
-- Criar a conexão com o SQLite
-- Criar a tabela (se ainda não existir)
+Handles everything related to the database:
+- Opening the connection to SQLite
+- Creating the table (if it doesn't exist yet)
 
-Por que separar isso em um arquivo próprio?
-Porque assim, se um dia você quiser trocar o SQLite por outro banco
-(ex: PostgreSQL), só precisa mexer aqui — o resto do programa não muda.
+Why keep this in its own file?
+Because if you ever want to swap SQLite for another database
+(e.g. PostgreSQL), you only need to change this file — the rest of the
+program stays the same.
 """
 
 import sqlite3
 import os
 
-# Caminho do arquivo do banco de dados (fica na mesma pasta do projeto)
+# Path to the database file (lives in the same folder as the project)
 DB_PATH = os.path.join(os.path.dirname(__file__), "patio.db")
 
 
 def conectar():
     """
-    Abre e retorna uma conexão com o banco de dados SQLite.
-    row_factory = sqlite3.Row permite acessar colunas pelo nome,
-    ex: linha["numero_container"], em vez de só pelo índice linha[0].
+    Opens and returns a connection to the SQLite database.
+    row_factory = sqlite3.Row lets you access columns by name,
+    e.g. linha["numero_container"], instead of only by index linha[0].
     """
     conexao = sqlite3.connect(DB_PATH)
     conexao.row_factory = sqlite3.Row
@@ -30,9 +31,9 @@ def conectar():
 
 def criar_tabela():
     """
-    Cria a tabela 'containers' caso ela ainda não exista.
-    Isso é seguro de rodar toda vez que o programa inicia —
-    "IF NOT EXISTS" evita apagar dados já existentes.
+    Creates the 'containers' table if it doesn't exist yet.
+    This is safe to run every time the program starts —
+    "IF NOT EXISTS" prevents existing data from being wiped.
     """
     conexao = conectar()
     cursor = conexao.cursor()
@@ -46,7 +47,7 @@ def criar_tabela():
             bloco TEXT,
             fileira TEXT,
             andar TEXT,
-            status TEXT NOT NULL DEFAULT 'Aguardando',
+            status TEXT NOT NULL DEFAULT 'Waiting',
             data_entrada TEXT NOT NULL,
             data_saida TEXT,
             observacoes TEXT
